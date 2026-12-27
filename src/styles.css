@@ -79,10 +79,14 @@
   --color-sun: var(--sun);
   --color-sun-foreground: var(--sun-foreground);
   --color-sage: var(--sage);
+  --color-theme-toggle: var(--theme-toggle);
+  --color-theme-toggle-foreground: var(--theme-toggle-foreground);
+  --color-theme-toggle-border: var(--theme-toggle-border);
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.875rem;
   --background: oklch(0.985 0.008 80);
   --foreground: oklch(0.25 0.025 55);
@@ -123,6 +127,9 @@
   --sun: oklch(0.79 0.14 75);
   --sun-foreground: oklch(0.25 0.035 55);
   --sage: oklch(0.67 0.085 145);
+  --theme-toggle: oklch(1 0 0);
+  --theme-toggle-foreground: oklch(0 0 0);
+  --theme-toggle-border: oklch(0 0 0 / 18%);
 }
 
 .dark {
@@ -166,6 +173,9 @@
   --sun: oklch(0.79 0.14 75);
   --sun-foreground: oklch(0.25 0.035 55);
   --sage: oklch(0.67 0.085 145);
+  --theme-toggle: oklch(0 0 0);
+  --theme-toggle-foreground: oklch(1 0 0);
+  --theme-toggle-border: oklch(1 0 0 / 24%);
 }
 
 @layer base {

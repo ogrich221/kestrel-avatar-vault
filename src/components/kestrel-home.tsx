@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   Bell,
@@ -11,9 +11,11 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Menu,
+  Moon,
   PiggyBank,
   ShieldCheck,
   Sparkles,
+  Sun,
   WalletCards,
   X,
 } from "lucide-react";
@@ -59,6 +61,12 @@ const comparisonRows = [
   "Concept collaboration notes",
   "Fictional team permissions",
   "Sample support menu",
+];
+
+const comparisonPlans = [
+  { name: "Solo", description: "Independent work", includedRows: [0, 1, 2, 3, 4] },
+  { name: "Studio", description: "Growing teams", includedRows: [0, 1, 2, 3, 4, 5] },
+  { name: "Company", description: "Larger organisations", includedRows: [0, 1, 2, 3, 4, 5] },
 ];
 
 const conceptFeatures = [
@@ -125,23 +133,48 @@ const personas = [
   },
 ];
 
+type Theme = "light" | "dark";
+
 export function KestrelHome() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>("light");
+
+  useEffect(() => {
+    const savedTheme = window.localStorage.getItem("kestrel-vault-theme");
+    const preferredTheme: Theme =
+      savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+
+    setTheme(preferredTheme);
+    document.documentElement.classList.toggle("dark", preferredTheme === "dark");
+    document.documentElement.style.colorScheme = preferredTheme;
+  }, []);
+
+  function selectTheme(nextTheme: Theme) {
+    setTheme(nextTheme);
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.style.colorScheme = nextTheme;
+    window.localStorage.setItem("kestrel-vault-theme", nextTheme);
+  }
 
   return (
     <div id="top" className="min-h-screen bg-background font-sans text-foreground">
+      <ThemeSelector theme={theme} onSelect={selectTheme} />
       <div
         role="note"
         aria-label="Concept notice"
-        className="bg-concept px-4 py-3 text-center text-sm font-semibold leading-6 text-concept-foreground"
+        className="bg-concept px-4 py-2.5 text-center text-xs font-semibold leading-5 text-concept-foreground sm:py-3 sm:text-sm sm:leading-6"
       >
-        <span className="mr-2 inline-flex rounded-full bg-concept-foreground/10 px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.14em]">
+        <span className="mr-1.5 inline-flex rounded-full bg-concept-foreground/10 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-[0.14em] sm:mr-2 sm:text-xs">
           Design concept
         </span>
         Kestrel Vault is not a real bank. No accounts, payments, or financial services are offered.
       </div>
 
-      <section className="relative isolate min-h-[760px] overflow-hidden bg-hero lg:min-h-[820px]">
+      <section className="relative isolate min-h-[720px] overflow-hidden bg-hero sm:min-h-[760px] lg:min-h-[820px]">
         <img
           src="/images/kestrel-hero.webp"
           alt=""
@@ -152,7 +185,7 @@ export function KestrelHome() {
         />
         <div className="hero-shade absolute inset-0" />
 
-        <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-6 py-7 lg:px-8">
+        <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-6 sm:py-7 lg:px-8">
           <a href="#top" className="group inline-flex flex-col" aria-label="Kestrel Vault home">
             <span className="text-lg font-extrabold tracking-[0.2em] text-hero-foreground">KESTREL</span>
             <span className="text-xs font-semibold tracking-[0.42em] text-sun">VAULT</span>
@@ -208,33 +241,33 @@ export function KestrelHome() {
           ) : null}
         </header>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-6 pb-44 pt-16 sm:pt-24 lg:px-8 lg:pb-52 lg:pt-32">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pb-36 pt-12 sm:px-6 sm:pb-44 sm:pt-24 lg:px-8 lg:pb-52 lg:pt-32">
           <div className="max-w-3xl">
             <p className="mb-5 text-sm font-extrabold uppercase tracking-[0.22em] text-sun">
               Fictional banking interface
             </p>
-            <h1 className="text-5xl font-extrabold leading-[1.04] tracking-[-0.04em] text-hero-foreground sm:text-6xl lg:text-7xl">
+            <h1 className="text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-hero-foreground sm:text-6xl sm:leading-[1.04] lg:text-7xl">
               Business banking, beautifully reimagined.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-hero-foreground/80">
+            <p className="mt-5 max-w-xl text-base leading-7 text-hero-foreground/80 sm:mt-6 sm:text-lg sm:leading-8">
               Kestrel Vault is a design concept exploring clear, approachable financial tools for entrepreneurs. It is not a real bank and offers no financial services.
             </p>
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4">
               <a
                 href="#audiences"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               >
                 Explore the concept
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href="#concept"
-                className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/30 bg-hero-foreground/10 px-6 py-3.5 text-sm font-bold text-hero-foreground"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-hero-foreground/30 bg-hero-foreground/10 px-6 py-3.5 text-sm font-bold text-hero-foreground sm:w-auto"
               >
                 Read the concept notes
               </a>
             </div>
-            <p className="mt-7 text-sm font-medium text-hero-foreground/70">
+            <p className="mt-6 text-xs font-medium leading-5 text-hero-foreground/70 sm:mt-7 sm:text-sm">
               No sign-up · No real accounts · No transactions
             </p>
           </div>
@@ -244,7 +277,7 @@ export function KestrelHome() {
       <div className="relative z-30 mx-auto -mt-24 max-w-6xl px-4 sm:px-6">
         <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-xl sm:grid-cols-2 lg:grid-cols-4">
           {featureStrip.map((item) => (
-            <div key={item.title} className="border-b border-border p-7 last:border-b-0 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
+            <div key={item.title} className="border-b border-border p-6 last:border-b-0 sm:p-7 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
               <item.Icon className={`h-9 w-9 ${item.color}`} strokeWidth={1.7} aria-hidden="true" />
               <h2 className="mt-5 text-lg font-extrabold">{item.title}</h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
@@ -254,8 +287,8 @@ export function KestrelHome() {
       </div>
 
       <main>
-        <section id="audiences" className="scroll-mt-8 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section id="audiences" className="scroll-mt-8 py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Audience concepts</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">
@@ -296,8 +329,8 @@ export function KestrelHome() {
           </div>
         </section>
 
-        <section className="bg-secondary py-24 sm:py-28">
-          <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <section className="bg-secondary py-20 sm:py-28">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Compare the views</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">One system, three sample layouts</h2>
@@ -306,7 +339,36 @@ export function KestrelHome() {
               </p>
             </div>
 
-            <div className="mt-12 overflow-x-auto rounded-3xl border border-border bg-card shadow-lg">
+            <div className="mt-10 grid gap-4 md:hidden">
+              {comparisonPlans.map((plan) => (
+                <article key={plan.name} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-extrabold">{plan.name}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">Concept</span>
+                  </div>
+                  <ul className="mt-5 space-y-3">
+                    {comparisonRows.map((row, rowIndex) => {
+                      const included = plan.includedRows.includes(rowIndex);
+                      return (
+                        <li key={row} className="flex items-start gap-3 text-sm leading-6">
+                          {included ? (
+                            <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          ) : (
+                            <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground" aria-hidden="true">—</span>
+                          )}
+                          <span className={included ? "font-semibold" : "text-muted-foreground"}>{row}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-12 hidden overflow-x-auto rounded-3xl border border-border bg-card shadow-lg md:block">
               <table className="w-full min-w-[680px] border-collapse text-left">
                 <caption className="sr-only">Comparison of fictional Kestrel Vault interface concepts</caption>
                 <thead>
@@ -341,8 +403,8 @@ export function KestrelHome() {
           </div>
         </section>
 
-        <section id="features" className="scroll-mt-8 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section id="features" className="scroll-mt-8 py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Concept features</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">What this design explores</h2>
@@ -364,8 +426,8 @@ export function KestrelHome() {
           </div>
         </section>
 
-        <section id="concept" className="scroll-mt-8 bg-hero py-24 text-hero-foreground sm:py-28">
-          <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
+        <section id="concept" className="scroll-mt-8 bg-hero py-20 text-hero-foreground sm:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
             <div>
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-sun">Concept notes</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">
@@ -387,8 +449,8 @@ export function KestrelHome() {
           </div>
         </section>
 
-        <section id="personas" className="scroll-mt-8 py-24 sm:py-28">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <section id="personas" className="scroll-mt-8 py-20 sm:py-28">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Fictional personas</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">Portraits with a clear purpose</h2>
@@ -421,8 +483,8 @@ export function KestrelHome() {
           </div>
         </section>
 
-        <section className="pb-24">
-          <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <section className="pb-20 sm:pb-24">
+          <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="rounded-3xl bg-secondary px-6 py-12 text-center sm:px-12 sm:py-16">
               <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Keep exploring</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em]">A financial homepage without the financial claims</h2>
@@ -443,7 +505,7 @@ export function KestrelHome() {
         </section>
       </main>
 
-      <footer className="bg-hero px-6 py-12 text-hero-foreground lg:px-8">
+      <footer className="bg-hero px-5 py-12 text-hero-foreground sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-xl">
             <p className="text-lg font-extrabold tracking-[0.2em]">KESTREL <span className="text-sun">VAULT</span></p>
@@ -459,6 +521,38 @@ export function KestrelHome() {
           </nav>
         </div>
       </footer>
+    </div>
+  );
+}
+
+function ThemeSelector({ theme, onSelect }: { theme: Theme; onSelect: (theme: Theme) => void }) {
+  return (
+    <div
+      role="group"
+      aria-label="Theme selector"
+      className="fixed bottom-4 right-4 z-50 flex items-center gap-1 rounded-full border border-theme-toggle-border bg-theme-toggle p-1.5 text-theme-toggle-foreground shadow-2xl sm:bottom-6 sm:right-6"
+    >
+      <span className="hidden pl-3 pr-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] lg:inline">Theme</span>
+      <button
+        type="button"
+        aria-label="Use light theme"
+        aria-pressed={theme === "light"}
+        onClick={() => onSelect("light")}
+        className={`inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto sm:px-3 ${theme === "light" ? "bg-theme-toggle-foreground text-theme-toggle" : "hover:bg-theme-toggle-foreground/10"}`}
+      >
+        <Sun className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Light</span>
+      </button>
+      <button
+        type="button"
+        aria-label="Use dark theme"
+        aria-pressed={theme === "dark"}
+        onClick={() => onSelect("dark")}
+        className={`inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto sm:px-3 ${theme === "dark" ? "bg-theme-toggle-foreground text-theme-toggle" : "hover:bg-theme-toggle-foreground/10"}`}
+      >
+        <Moon className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">Dark</span>
+      </button>
     </div>
   );
 }
@@ -479,7 +573,7 @@ function AudienceSection({
   reverse?: boolean;
 }) {
   return (
-    <div className="mt-20 grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+    <div className="mt-16 grid items-center gap-10 sm:mt-20 sm:gap-12 lg:grid-cols-2 lg:gap-20">
       <div className={reverse ? "lg:order-2" : undefined}>
         <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
         <h3 className="mt-4 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{title}</h3>
@@ -513,7 +607,8 @@ function SoloMockup() {
         </div>
         <div className="mt-7 rounded-2xl bg-hero p-5 text-hero-foreground">
           <p className="text-xs font-semibold text-hero-foreground/70">Illustrative monthly activity</p>
-          <p className="mt-2 text-3xl font-extrabold">Design preview</p>
+          <p className="mt-2 text-3xl font-extrabold">$12,480<span className="text-lg text-hero-foreground/60">.00</span></p>
+          <p className="mt-1 text-xs font-semibold text-sun">Illustrative sample data</p>
           <div className="mt-5 flex h-20 items-end gap-2" aria-hidden="true">
             <div className="h-[38%] flex-1 rounded-t bg-sun/60" />
             <div className="h-[62%] flex-1 rounded-t bg-sun/70" />
