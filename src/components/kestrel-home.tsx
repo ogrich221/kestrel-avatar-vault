@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { isLanguageCode, languageOptions, translations, type LanguageCode, type Translate } from "./kestrel-translations";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "./ui/select";
 import {
   ArrowRight,
   Bell,
@@ -21,115 +23,115 @@ import {
 } from "lucide-react";
 
 const navigation = [
-  { label: "Home", href: "#top" },
-  { label: "About", href: "#audiences" },
-  { label: "Features", href: "#features" },
-  { label: "Concept details", href: "#concept" },
+  { labelKey: "nav.home", href: "#top" },
+  { labelKey: "nav.about", href: "#audiences" },
+  { labelKey: "nav.features", href: "#features" },
+  { labelKey: "nav.concept", href: "#concept" },
 ];
 
 const featureStrip = [
   {
     Icon: Eye,
-    title: "Transparent",
-    text: "Clear sample layouts make every interface state easy to understand.",
+    titleKey: "strip.transparent.title",
+    textKey: "strip.transparent.text",
     color: "text-primary",
   },
   {
     Icon: ShieldCheck,
-    title: "Security-minded",
-    text: "A visual exploration of thoughtful, safety-first interface patterns.",
+    titleKey: "strip.security.title",
+    textKey: "strip.security.text",
     color: "text-sun",
   },
   {
     Icon: PiggyBank,
-    title: "Savings concept",
-    text: "Fictional savings views demonstrate goals without offering accounts.",
+    titleKey: "strip.savings.title",
+    textKey: "strip.savings.text",
     color: "text-sage",
   },
   {
     Icon: WalletCards,
-    title: "Clear controls",
-    text: "Sample card and spending controls designed for a calm experience.",
+    titleKey: "strip.controls.title",
+    textKey: "strip.controls.text",
     color: "text-primary",
   },
 ];
 
 const comparisonRows = [
-  "Sample spending overview",
-  "Illustrative cost breakdown",
-  "Demo transaction tagging",
-  "Concept collaboration notes",
-  "Fictional team permissions",
-  "Sample support menu",
+  "comparison.rowSpending",
+  "comparison.rowCosts",
+  "comparison.rowTagging",
+  "comparison.rowNotes",
+  "comparison.rowPermissions",
+  "comparison.rowSupport",
 ];
 
 const comparisonPlans = [
-  { name: "Solo", description: "Independent work", includedRows: [0, 1, 2, 3, 4] },
-  { name: "Studio", description: "Growing teams", includedRows: [0, 1, 2, 3, 4, 5] },
-  { name: "Company", description: "Larger organisations", includedRows: [0, 1, 2, 3, 4, 5] },
+  { nameKey: "comparison.solo", descriptionKey: "comparison.soloDescription", includedRows: [0, 1, 2, 3, 4] },
+  { nameKey: "comparison.studio", descriptionKey: "comparison.studioDescription", includedRows: [0, 1, 2, 3, 4, 5] },
+  { nameKey: "comparison.company", descriptionKey: "comparison.companyDescription", includedRows: [0, 1, 2, 3, 4, 5] },
 ];
 
 const conceptFeatures = [
   {
     Icon: LayoutDashboard,
-    title: "Simple dashboard",
-    text: "A fictional dashboard explores how complex financial information could feel more approachable.",
+    titleKey: "features.dashboard.title",
+    textKey: "features.dashboard.text",
   },
   {
     Icon: Bell,
-    title: "Notification patterns",
-    text: "Sample alerts show how a product could explain activity clearly without creating noise.",
+    titleKey: "features.notifications.title",
+    textKey: "features.notifications.text",
   },
   {
     Icon: Code2,
-    title: "API exploration",
-    text: "Interface concepts for developer tools and integrations, with no live API or data connection.",
+    titleKey: "features.api.title",
+    textKey: "features.api.text",
   },
   {
     Icon: Globe2,
-    title: "Global views",
-    text: "Multi-currency layouts are presented as design samples only, not as available services.",
+    titleKey: "features.global.title",
+    textKey: "features.global.text",
   },
   {
     Icon: CreditCard,
-    title: "Card control concept",
-    text: "Fictional card settings demonstrate a clear control panel. No cards are issued or supported.",
+    titleKey: "features.card.title",
+    textKey: "features.card.text",
   },
   {
     Icon: LifeBuoy,
-    title: "Support experience",
-    text: "A sample support journey explores helpful guidance without implying a real support team.",
+    titleKey: "features.support.title",
+    textKey: "features.support.text",
   },
 ];
 
 const designStats = [
-  { value: "6", label: "concept feature patterns" },
-  { value: "3", label: "fictional audience views" },
-  { value: "1", label: "clear concept notice" },
-  { value: "0", label: "real transactions" },
+  { value: "6", labelKey: "concept.statFeatures" },
+  { value: "3", labelKey: "concept.statAudiences" },
+  { value: "1", labelKey: "concept.statNotice" },
+  { value: "0", labelKey: "concept.statTransactions" },
 ];
 
 const personas = [
   {
     name: "Maya",
-    role: "Fictional freelance designer",
+    roleKey: "personas.maya.role",
     image: "/images/persona-maya.webp",
-    goal: "Wants a sample overview that makes project income and spending categories easy to scan.",
-    detail: "Persona created for visual design exploration",
+    goalKey: "personas.maya.goal",
+    detailKey: "personas.detail",
   },
   {
     name: "Theo",
-    role: "Fictional small-business owner",
+    roleKey: "personas.theo.role",
     image: "/images/persona-theo.webp",
-    goal: "Needs a concept workspace where a small team could understand sample cash-flow information.",
-    detail: "Persona created for visual design exploration",
+    goalKey: "personas.theo.goal",
+    detailKey: "personas.detail",
   },
   {
     name: "Amara",
-    role: "Fictional operations lead",
+    roleKey: "personas.amara.role",
     image: "/images/persona-amara.webp",
-    goal: "Looks for clear permissions and reporting patterns in a fictional enterprise interface.",
-    detail: "Persona created for visual design exploration",
+    goalKey: "personas.amara.goal",
+    detailKey: "personas.detail",
   },
 ];
 
@@ -138,6 +140,8 @@ type Theme = "light" | "dark";
 export function KestrelHome() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>("light");
+  const [language, setLanguage] = useState<LanguageCode>("en");
+  const t: Translate = (key) => translations[language][key] ?? translations.en[key] ?? key;
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("kestrel-vault-theme");
@@ -153,6 +157,26 @@ export function KestrelHome() {
     document.documentElement.style.colorScheme = preferredTheme;
   }, []);
 
+  useEffect(() => {
+    const savedLanguage = window.localStorage.getItem("kestrel-vault-language");
+    if (isLanguageCode(savedLanguage)) {
+      setLanguage(savedLanguage);
+      document.documentElement.lang = savedLanguage;
+    }
+  }, []);
+
+  function selectLanguage(nextLanguage: LanguageCode) {
+    setLanguage(nextLanguage);
+    document.documentElement.lang = nextLanguage;
+    window.localStorage.setItem("kestrel-vault-language", nextLanguage);
+  }
+
+  function handleLanguageChange(value: string) {
+    if (isLanguageCode(value)) {
+      selectLanguage(value);
+    }
+  }
+
   function selectTheme(nextTheme: Theme) {
     setTheme(nextTheme);
     document.documentElement.classList.toggle("dark", nextTheme === "dark");
@@ -162,16 +186,16 @@ export function KestrelHome() {
 
   return (
     <div id="top" className="min-h-screen bg-background font-sans text-foreground">
-      <ThemeSelector theme={theme} onSelect={selectTheme} />
+      <ThemeSelector theme={theme} onSelect={selectTheme} t={t} />
       <div
         role="note"
-        aria-label="Concept notice"
+        aria-label={t("notice.label")}
         className="bg-concept px-4 py-2.5 text-center text-xs font-semibold leading-5 text-concept-foreground sm:py-3 sm:text-sm sm:leading-6"
       >
         <span className="mr-1.5 inline-flex rounded-full bg-concept-foreground/10 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-[0.14em] sm:mr-2 sm:text-xs">
-          Design concept
+          {t("notice.badge")}
         </span>
-        Kestrel Vault is not a real bank. No accounts, payments, or financial services are offered.
+        {t("notice.text")}
       </div>
 
       <section className="relative isolate min-h-[720px] overflow-hidden bg-hero sm:min-h-[760px] lg:min-h-[820px]">
@@ -186,19 +210,22 @@ export function KestrelHome() {
         <div className="hero-shade absolute inset-0" />
 
         <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-6 sm:py-7 lg:px-8">
-          <a href="#top" className="group inline-flex flex-col" aria-label="Kestrel Vault home">
-            <span className="text-lg font-extrabold tracking-[0.2em] text-hero-foreground">KESTREL</span>
-            <span className="text-xs font-semibold tracking-[0.42em] text-sun">VAULT</span>
-          </a>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <LanguageSelector language={language} onChange={handleLanguageChange} t={t} />
+            <a href="#top" className="group inline-flex shrink-0 flex-col" aria-label={t("nav.homeLabel")}>
+              <span className="text-lg font-extrabold tracking-[0.2em] text-hero-foreground">KESTREL</span>
+              <span className="text-xs font-semibold tracking-[0.42em] text-sun">VAULT</span>
+            </a>
+          </div>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-8 md:flex" aria-label={t("nav.main")}>
             {navigation.map((item) => (
               <a
-                key={item.label}
+                key={item.labelKey}
                 href={item.href}
                 className="text-sm font-medium text-hero-foreground/85 transition-colors hover:text-sun"
               >
-                {item.label}
+                {t(item.labelKey)}
               </a>
             ))}
             <a
@@ -206,14 +233,14 @@ export function KestrelHome() {
               className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/30 px-4 py-2 text-sm font-semibold text-hero-foreground transition-colors hover:bg-hero-foreground/10"
             >
               <Sparkles className="h-4 w-4 text-sun" aria-hidden="true" />
-              Design demo
+              {t("nav.demo")}
             </a>
           </nav>
 
           <button
             type="button"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-hero-foreground/30 text-hero-foreground md:hidden"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-label={menuOpen ? t("nav.close") : t("nav.open")}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
@@ -224,17 +251,17 @@ export function KestrelHome() {
           {menuOpen ? (
             <nav
               id="mobile-navigation"
-              aria-label="Mobile navigation"
+              aria-label={t("nav.mobile")}
               className="absolute left-4 right-4 top-full rounded-2xl border border-hero-foreground/15 bg-hero p-4 shadow-xl md:hidden"
             >
               {navigation.map((item) => (
                 <a
-                  key={item.label}
+                  key={item.labelKey}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   className="block rounded-xl px-4 py-3 text-sm font-semibold text-hero-foreground hover:bg-hero-foreground/10"
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </a>
               ))}
             </nav>
@@ -244,31 +271,31 @@ export function KestrelHome() {
         <div className="relative z-10 mx-auto max-w-7xl px-5 pb-36 pt-12 sm:px-6 sm:pb-44 sm:pt-24 lg:px-8 lg:pb-52 lg:pt-32">
           <div className="max-w-3xl">
             <p className="mb-5 text-sm font-extrabold uppercase tracking-[0.22em] text-sun">
-              Fictional banking interface
+              {t("hero.eyebrow")}
             </p>
             <h1 className="text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-hero-foreground sm:text-6xl sm:leading-[1.04] lg:text-7xl">
-              Business banking, beautifully reimagined.
+              {t("hero.title")}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-hero-foreground/80 sm:mt-6 sm:text-lg sm:leading-8">
-              Kestrel Vault is a design concept exploring clear, approachable financial tools for entrepreneurs. It is not a real bank and offers no financial services.
+              {t("hero.text")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4">
               <a
                 href="#audiences"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               >
-                Explore the concept
+                {t("hero.primary")}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href="#concept"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-hero-foreground/30 bg-hero-foreground/10 px-6 py-3.5 text-sm font-bold text-hero-foreground sm:w-auto"
               >
-                Read the concept notes
+                {t("hero.secondary")}
               </a>
             </div>
             <p className="mt-6 text-xs font-medium leading-5 text-hero-foreground/70 sm:mt-7 sm:text-sm">
-              No sign-up · No real accounts · No transactions
+              {t("hero.note")}
             </p>
           </div>
         </div>
@@ -277,10 +304,10 @@ export function KestrelHome() {
       <div className="relative z-30 mx-auto -mt-24 max-w-6xl px-4 sm:px-6">
         <div className="grid overflow-hidden rounded-3xl border border-border bg-card shadow-xl sm:grid-cols-2 lg:grid-cols-4">
           {featureStrip.map((item) => (
-            <div key={item.title} className="border-b border-border p-6 last:border-b-0 sm:p-7 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
+            <div key={item.titleKey} className="border-b border-border p-6 last:border-b-0 sm:p-7 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
               <item.Icon className={`h-9 w-9 ${item.color}`} strokeWidth={1.7} aria-hidden="true" />
-              <h2 className="mt-5 text-lg font-extrabold">{item.title}</h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+              <h2 className="mt-5 text-lg font-extrabold">{t(item.titleKey)}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(item.textKey)}</p>
             </div>
           ))}
         </div>
@@ -290,39 +317,39 @@ export function KestrelHome() {
         <section id="audiences" className="scroll-mt-8 py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Audience concepts</p>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">{t("audience.eyebrow")}</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">
-                Designed around different working lives
+                {t("audience.title")}
               </h2>
               <p className="mt-5 text-lg leading-8 text-muted-foreground">
-                These fictional views show how one visual system could adapt to different needs. They are design samples, not real products or plans.
+                {t("audience.text")}
               </p>
             </div>
 
             <AudienceSection
-              eyebrow="For independent work"
-              title="Freelancers, entrepreneurs, and sole traders"
-              text="A fictional workspace for people who want a simple overview of their business activity."
-              points={["Sample plan overview", "Clear data privacy cues", "Illustrative cost breakdown", "Real-time interface concept"]}
+              eyebrow={t("audience.solo.eyebrow")}
+              title={t("audience.solo.title")}
+              text={t("audience.solo.text")}
+              points={["audience.solo.point1", "audience.solo.point2", "audience.solo.point3", "audience.solo.point4"].map((point) => t(point))}
             >
               <SoloMockup />
             </AudienceSection>
 
             <AudienceSection
-              eyebrow="For growing teams"
-              title="Small- to medium-sized businesses"
-              text="A sample team workspace that explores readable activity, permissions, and shared financial workflows."
-              points={["Demo transfer screens", "Sample team roles", "Illustrative reporting", "Fictional partnership tools"]}
+              eyebrow={t("audience.team.eyebrow")}
+              title={t("audience.team.title")}
+              text={t("audience.team.text")}
+              points={["audience.team.point1", "audience.team.point2", "audience.team.point3", "audience.team.point4"].map((point) => t(point))}
               reverse
             >
               <TeamMockup />
             </AudienceSection>
 
             <AudienceSection
-              eyebrow="For larger organisations"
-              title="Large or enterprise-level businesses"
-              text="An enterprise design concept for exploring complex permissions and global reporting without real financial connections."
-              points={["Corporate card interface", "Sample global payments view", "Automated reporting concept", "Fictional support controls"]}
+              eyebrow={t("audience.enterprise.eyebrow")}
+              title={t("audience.enterprise.title")}
+              text={t("audience.enterprise.text")}
+              points={["audience.enterprise.point1", "audience.enterprise.point2", "audience.enterprise.point3", "audience.enterprise.point4"].map((point) => t(point))}
             >
               <EnterpriseMockup />
             </AudienceSection>
@@ -332,34 +359,34 @@ export function KestrelHome() {
         <section className="bg-secondary py-20 sm:py-28">
           <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Compare the views</p>
-              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">One system, three sample layouts</h2>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">{t("comparison.eyebrow")}</p>
+              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{t("comparison.title")}</h2>
               <p className="mt-5 text-lg leading-8 text-muted-foreground">
-                A visual comparison only—not real plans, pricing, or service availability.
+                {t("comparison.text")}
               </p>
             </div>
 
             <div className="mt-10 grid gap-4 md:hidden">
               {comparisonPlans.map((plan) => (
-                <article key={plan.name} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <article key={plan.nameKey} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h3 className="text-xl font-extrabold">{plan.name}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
+                      <h3 className="text-xl font-extrabold">{t(plan.nameKey)}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{t(plan.descriptionKey)}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">Concept</span>
+                    <span className="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground">{t("comparison.concept")}</span>
                   </div>
                   <ul className="mt-5 space-y-3">
-                    {comparisonRows.map((row, rowIndex) => {
+                    {comparisonRows.map((rowKey, rowIndex) => {
                       const included = plan.includedRows.includes(rowIndex);
                       return (
-                        <li key={row} className="flex items-start gap-3 text-sm leading-6">
+                        <li key={rowKey} className="flex items-start gap-3 text-sm leading-6">
                           {included ? (
                             <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                           ) : (
                             <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground" aria-hidden="true">—</span>
                           )}
-                          <span className={included ? "font-semibold" : "text-muted-foreground"}>{row}</span>
+                          <span className={included ? "font-semibold" : "text-muted-foreground"}>{t(rowKey)}</span>
                         </li>
                       );
                     })}
@@ -370,28 +397,28 @@ export function KestrelHome() {
 
             <div className="mt-12 hidden overflow-x-auto rounded-3xl border border-border bg-card shadow-lg md:block">
               <table className="w-full min-w-[680px] border-collapse text-left">
-                <caption className="sr-only">Comparison of fictional Kestrel Vault interface concepts</caption>
+                <caption className="sr-only">{t("comparison.caption")}</caption>
                 <thead>
                   <tr className="bg-hero text-hero-foreground">
-                    <th scope="col" className="px-6 py-5 text-sm font-bold">Concept feature</th>
-                    <th scope="col" className="px-6 py-5 text-sm font-bold">Solo</th>
-                    <th scope="col" className="px-6 py-5 text-sm font-bold">Studio</th>
-                    <th scope="col" className="px-6 py-5 text-sm font-bold">Company</th>
+                    <th scope="col" className="px-6 py-5 text-sm font-bold">{t("comparison.feature")}</th>
+                    <th scope="col" className="px-6 py-5 text-sm font-bold">{t("comparison.solo")}</th>
+                    <th scope="col" className="px-6 py-5 text-sm font-bold">{t("comparison.studio")}</th>
+                    <th scope="col" className="px-6 py-5 text-sm font-bold">{t("comparison.company")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {comparisonRows.map((row, rowIndex) => (
-                    <tr key={row} className="border-b border-border last:border-b-0">
-                      <th scope="row" className="px-6 py-5 text-sm font-semibold">{row}</th>
+                  {comparisonRows.map((rowKey, rowIndex) => (
+                    <tr key={rowKey} className="border-b border-border last:border-b-0">
+                      <th scope="row" className="px-6 py-5 text-sm font-semibold">{t(rowKey)}</th>
                       {[0, 1, 2].map((columnIndex) => (
                         <td key={columnIndex} className="px-6 py-5">
                           {rowIndex < 4 || columnIndex > 0 || rowIndex === 4 ? (
                             <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
                               <Check className="h-5 w-5" aria-hidden="true" />
-                              <span className="sr-only">Included in this fictional concept</span>
+                              <span className="sr-only">{t("comparison.included")}</span>
                             </span>
                           ) : (
-                            <span className="text-sm text-muted-foreground">—<span className="sr-only">Not shown in this concept</span></span>
+                            <span className="text-sm text-muted-foreground">—<span className="sr-only">{t("comparison.notIncluded")}</span></span>
                           )}
                         </td>
                       ))}
@@ -406,20 +433,20 @@ export function KestrelHome() {
         <section id="features" className="scroll-mt-8 py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Concept features</p>
-              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">What this design explores</h2>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">{t("features.eyebrow")}</p>
+              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{t("features.title")}</h2>
               <p className="mt-5 text-lg leading-8 text-muted-foreground">
-                Familiar financial-interface patterns, rewritten as an explicitly fictional design study.
+                {t("features.text")}
               </p>
             </div>
             <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {conceptFeatures.map((feature) => (
-                <article key={feature.title} className="rounded-3xl border border-border bg-card p-7 shadow-sm transition-shadow hover:shadow-lg">
+                <article key={feature.titleKey} className="rounded-3xl border border-border bg-card p-7 shadow-sm transition-shadow hover:shadow-lg">
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary">
                     <feature.Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
                   </div>
-                  <h3 className="mt-6 text-xl font-extrabold">{feature.title}</h3>
-                  <p className="mt-3 leading-7 text-muted-foreground">{feature.text}</p>
+                  <h3 className="mt-6 text-xl font-extrabold">{t(feature.titleKey)}</h3>
+                  <p className="mt-3 leading-7 text-muted-foreground">{t(feature.textKey)}</p>
                 </article>
               ))}
             </div>
@@ -429,18 +456,18 @@ export function KestrelHome() {
         <section id="concept" className="scroll-mt-8 bg-hero py-20 text-hero-foreground sm:py-28">
           <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
             <div>
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-sun">Concept notes</p>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-sun">{t("concept.eyebrow")}</p>
               <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">
-                Every detail is labelled. Nothing is a real service.
+                {t("concept.title")}
               </h2>
               <p className="mt-6 max-w-xl text-lg leading-8 text-hero-foreground/75">
-                This homepage preserves the structure and warm visual feel of the reference while removing sign-up journeys, unsupported customer numbers, partner logos, and claims about financial products.
+                {t("concept.text")}
               </p>
               <div className="mt-10 grid grid-cols-2 gap-4">
                 {designStats.map((stat) => (
-                  <div key={stat.label} className="rounded-2xl border border-hero-foreground/15 bg-hero-foreground/5 p-5">
+                  <div key={stat.labelKey} className="rounded-2xl border border-hero-foreground/15 bg-hero-foreground/5 p-5">
                     <p className="text-4xl font-extrabold text-sun">{stat.value}</p>
-                    <p className="mt-2 text-sm leading-6 text-hero-foreground/70">{stat.label}</p>
+                    <p className="mt-2 text-sm leading-6 text-hero-foreground/70">{t(stat.labelKey)}</p>
                   </div>
                 ))}
               </div>
@@ -452,10 +479,10 @@ export function KestrelHome() {
         <section id="personas" className="scroll-mt-8 py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Fictional personas</p>
-              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">Portraits with a clear purpose</h2>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">{t("personas.eyebrow")}</p>
+              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl">{t("personas.title")}</h2>
               <p className="mt-5 text-lg leading-8 text-muted-foreground">
-                These portraits and profiles were created for this design concept. They are not customers and do not provide testimonials.
+                {t("personas.text")}
               </p>
             </div>
             <div className="mt-14 grid gap-7 md:grid-cols-3">
@@ -464,7 +491,7 @@ export function KestrelHome() {
                   <div className="aspect-square overflow-hidden bg-secondary">
                     <img
                       src={persona.image}
-                      alt={`Fictional portrait of ${persona.name}`}
+                      alt={`${t("personas.portrait")} ${persona.name}`}
                       width="1024"
                       height="1024"
                       loading="lazy"
@@ -472,10 +499,10 @@ export function KestrelHome() {
                     />
                   </div>
                   <div className="p-7">
-                    <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">{persona.detail}</p>
+                    <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">{t(persona.detailKey)}</p>
                     <h3 className="mt-3 text-2xl font-extrabold">{persona.name}</h3>
-                    <p className="mt-1 text-sm font-semibold text-muted-foreground">{persona.role}</p>
-                    <p className="mt-4 leading-7 text-muted-foreground">{persona.goal}</p>
+                    <p className="mt-1 text-sm font-semibold text-muted-foreground">{t(persona.roleKey)}</p>
+                    <p className="mt-4 leading-7 text-muted-foreground">{t(persona.goalKey)}</p>
                   </div>
                 </article>
               ))}
@@ -486,18 +513,18 @@ export function KestrelHome() {
         <section className="pb-20 sm:pb-24">
           <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
             <div className="rounded-3xl bg-secondary px-6 py-12 text-center sm:px-12 sm:py-16">
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">Keep exploring</p>
-              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em]">A financial homepage without the financial claims</h2>
+              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-primary">{t("cta.eyebrow")}</p>
+              <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.035em]">{t("cta.title")}</h2>
               <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-                Review the fictional interface patterns or return to the top. There is no account to open and nothing to buy.
+                {t("cta.text")}
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <a href="#features" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground">
-                  Review the features
+                  {t("cta.primary")}
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a href="#top" className="inline-flex items-center rounded-full border border-border bg-card px-6 py-3.5 text-sm font-bold text-foreground">
-                  Back to top
+                  {t("cta.secondary")}
                 </a>
               </div>
             </div>
@@ -510,14 +537,14 @@ export function KestrelHome() {
           <div className="max-w-xl">
             <p className="text-lg font-extrabold tracking-[0.2em]">KESTREL <span className="text-sun">VAULT</span></p>
             <p className="mt-4 text-sm leading-6 text-hero-foreground/70">
-              Kestrel Vault is a fictional design concept, not a bank. No financial services, accounts, cards, loans, payments, or transactions are available.
+              {t("footer.text")}
             </p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold" aria-label="Footer navigation">
-            <a className="hover:text-sun" href="#audiences">Audiences</a>
-            <a className="hover:text-sun" href="#features">Features</a>
-            <a className="hover:text-sun" href="#personas">Personas</a>
-            <a className="hover:text-sun" href="#concept">Concept notice</a>
+            <a className="hover:text-sun" href="#audiences">{t("footer.audiences")}</a>
+            <a className="hover:text-sun" href="#features">{t("footer.features")}</a>
+            <a className="hover:text-sun" href="#personas">{t("footer.personas")}</a>
+            <a className="hover:text-sun" href="#concept">{t("footer.concept")}</a>
           </nav>
         </div>
       </footer>
@@ -525,33 +552,63 @@ export function KestrelHome() {
   );
 }
 
-function ThemeSelector({ theme, onSelect }: { theme: Theme; onSelect: (theme: Theme) => void }) {
+function LanguageSelector({ language, onChange, t }: { language: LanguageCode; onChange: (value: string) => void; t: Translate }) {
+  const currentLanguage = languageOptions.find((option) => option.code === language);
+
+  return (
+    <Select value={language} onValueChange={onChange}>
+      <SelectTrigger
+        aria-label={t("language.select")}
+        className="h-10 w-16 shrink-0 rounded-full border-hero-foreground/30 bg-hero-foreground/10 px-2 text-xs font-bold text-hero-foreground shadow-none focus:ring-hero-foreground sm:w-40 sm:px-3 [&>svg]:h-3.5 [&>svg]:w-3.5"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <Globe2 className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
+          <span className="sm:hidden">{currentLanguage?.short ?? "EN"}</span>
+          <span className="hidden truncate sm:inline">{currentLanguage?.language ?? "English"}</span>
+        </span>
+      </SelectTrigger>
+      <SelectContent align="start" className="w-64 max-w-[calc(100vw-2rem)] border-hero-foreground/20 bg-hero text-hero-foreground">
+        {languageOptions.map((option) => (
+          <SelectItem key={option.code} value={option.code} className="cursor-pointer focus:bg-hero-foreground/10 focus:text-hero-foreground">
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true">{option.flag}</span>
+              <span>{option.language}</span>
+              <span className="text-xs opacity-60">{option.country}</span>
+            </span>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function ThemeSelector({ theme, onSelect, t }: { theme: Theme; onSelect: (theme: Theme) => void; t: Translate }) {
   return (
     <div
       role="group"
-      aria-label="Theme selector"
+      aria-label={t("theme.selector")}
       className="fixed bottom-4 right-4 z-50 flex items-center gap-1 rounded-full border border-theme-toggle-border bg-theme-toggle p-1.5 text-theme-toggle-foreground shadow-2xl sm:bottom-6 sm:right-6"
     >
-      <span className="hidden pl-3 pr-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] lg:inline">Theme</span>
+      <span className="hidden pl-3 pr-1 text-[0.65rem] font-extrabold uppercase tracking-[0.18em] lg:inline">{t("theme.label")}</span>
       <button
         type="button"
-        aria-label="Use light theme"
+        aria-label={t("theme.useLight")}
         aria-pressed={theme === "light"}
         onClick={() => onSelect("light")}
         className={`inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto sm:px-3 ${theme === "light" ? "bg-theme-toggle-foreground text-theme-toggle" : "hover:bg-theme-toggle-foreground/10"}`}
       >
         <Sun className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Light</span>
+        <span className="hidden sm:inline">{t("theme.light")}</span>
       </button>
       <button
         type="button"
-        aria-label="Use dark theme"
+        aria-label={t("theme.useDark")}
         aria-pressed={theme === "dark"}
         onClick={() => onSelect("dark")}
         className={`inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-xs font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-auto sm:px-3 ${theme === "dark" ? "bg-theme-toggle-foreground text-theme-toggle" : "hover:bg-theme-toggle-foreground/10"}`}
       >
         <Moon className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">Dark</span>
+        <span className="hidden sm:inline">{t("theme.dark")}</span>
       </button>
     </div>
   );
