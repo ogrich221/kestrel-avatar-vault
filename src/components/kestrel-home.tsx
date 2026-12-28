@@ -115,21 +115,18 @@ const personas = [
   {
     name: "Maya",
     roleKey: "personas.maya.role",
-    image: "/images/persona-maya.webp",
     goalKey: "personas.maya.goal",
     detailKey: "personas.detail",
   },
   {
     name: "Theo",
     roleKey: "personas.theo.role",
-    image: "/images/persona-theo.webp",
     goalKey: "personas.theo.goal",
     detailKey: "personas.detail",
   },
   {
     name: "Amara",
     roleKey: "personas.amara.role",
-    image: "/images/persona-amara.webp",
     goalKey: "personas.amara.goal",
     detailKey: "personas.detail",
   },
@@ -488,16 +485,6 @@ export function KestrelHome() {
             <div className="mt-14 grid gap-7 md:grid-cols-3">
               {personas.map((persona) => (
                 <article key={persona.name} className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-                  <div className="aspect-square overflow-hidden bg-secondary">
-                    <img
-                      src={persona.image}
-                      alt={`${t("personas.portrait")} ${persona.name}`}
-                      width="1024"
-                      height="1024"
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  </div>
                   <div className="p-7">
                     <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">{t(persona.detailKey)}</p>
                     <h3 className="mt-3 text-2xl font-extrabold">{persona.name}</h3>
