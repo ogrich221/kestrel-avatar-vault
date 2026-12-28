@@ -191,16 +191,6 @@ export function KestrelHome() {
   return (
     <div id="top" className="min-h-screen bg-background font-sans text-foreground">
       <ThemeSelector theme={theme} onSelect={selectTheme} t={t} />
-      <div
-        role="note"
-        aria-label={t("notice.label")}
-        className="bg-concept px-4 py-2.5 text-center text-xs font-semibold leading-5 text-concept-foreground sm:py-3 sm:text-sm sm:leading-6"
-      >
-        <span className="mr-1.5 inline-flex rounded-full bg-concept-foreground/10 px-2.5 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-[0.14em] sm:mr-2 sm:text-xs">
-          {t("notice.badge")}
-        </span>
-        {t("notice.text")}
-      </div>
 
       <section className="relative isolate min-h-[720px] overflow-hidden bg-hero sm:min-h-[760px] lg:min-h-[820px]">
         <img
