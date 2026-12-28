@@ -225,3 +225,30 @@
     scroll-behavior: auto;
   }
 }
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: oklch(0.14 0.02 45 / 72%);
+  backdrop-filter: blur(6px);
+}
+
+.kv-field :is(input, select, textarea):user-invalid {
+  border-color: var(--destructive);
+}
+
+.kv-field :is(input, select, textarea):user-valid {
+  border-color: var(--sage);
+}
+
+.kv-field:has(:user-invalid) .kv-error-msg {
+  display: flex;
+}
+
+.kv-field:has(:user-invalid) .kv-rules-list {
+  color: var(--destructive);
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { isLanguageCode, languageOptions, translations, type LanguageCode, type Translate } from "./kestrel-translations";
+import { SignUpDialog, loadPendingApplication, type PendingApplication } from "./kestrel-signup-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "./ui/select";
 import {
   ArrowRight,
@@ -136,9 +137,15 @@ type Theme = "light" | "dark";
 
 export function KestrelHome() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signUpOpen, setSignUpOpen] = useState(false);
+  const [pendingApplication, setPendingApplication] = useState<PendingApplication | null>(null);
   const [theme, setTheme] = useState<Theme>("light");
   const [language, setLanguage] = useState<LanguageCode>("en");
   const t: Translate = (key) => translations[language][key] ?? translations.en[key] ?? key;
+
+  useEffect(() => {
+    setPendingApplication(loadPendingApplication());
+  }, []);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("kestrel-vault-theme");
@@ -225,13 +232,14 @@ export function KestrelHome() {
                 {t(item.labelKey)}
               </a>
             ))}
-            <a
-              href="#concept"
-              className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/30 px-4 py-2 text-sm font-semibold text-hero-foreground transition-colors hover:bg-hero-foreground/10"
+            <button
+              type="button"
+              onClick={() => setSignUpOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-sun px-4 py-2 text-sm font-extrabold text-sun-foreground shadow-sm transition-transform hover:-translate-y-0.5"
             >
-              <Sparkles className="h-4 w-4 text-sun" aria-hidden="true" />
-              {t("nav.preview")}
-            </a>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {pendingApplication ? "Pending approval" : "Sign up"}
+            </button>
           </nav>
 
           <button
@@ -261,6 +269,17 @@ export function KestrelHome() {
                   {t(item.labelKey)}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSignUpOpen(true);
+                }}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-sun px-4 py-3 text-sm font-extrabold text-sun-foreground"
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                {pendingApplication ? "Pending approval" : "Sign up"}
+              </button>
             </nav>
           ) : null}
         </header>
@@ -277,18 +296,19 @@ export function KestrelHome() {
               {t("hero.text")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-4">
-              <a
-                href="#audiences"
+              <button
+                type="button"
+                onClick={() => setSignUpOpen(true)}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               >
-                {t("hero.primary")}
+                {pendingApplication ? "View approval status" : "Open an account"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              </button>
               <a
-                href="#concept"
+                href="#audiences"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-hero-foreground/30 bg-hero-foreground/10 px-6 py-3.5 text-sm font-bold text-hero-foreground sm:w-auto"
               >
-                {t("hero.secondary")}
+                {t("hero.primary")}
               </a>
             </div>
             <p className="mt-6 text-xs font-medium leading-5 text-hero-foreground/70 sm:mt-7 sm:text-sm">
@@ -506,10 +526,14 @@ export function KestrelHome() {
                 {t("cta.text")}
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-4">
-                <a href="#features" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground">
-                  {t("cta.primary")}
+                <button
+                  type="button"
+                  onClick={() => setSignUpOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-primary-foreground"
+                >
+                  {pendingApplication ? "View approval status" : "Sign up for Kestrel Vault"}
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                </button>
                 <a href="#top" className="inline-flex items-center rounded-full border border-border bg-card px-6 py-3.5 text-sm font-bold text-foreground">
                   {t("cta.secondary")}
                 </a>
@@ -535,6 +559,12 @@ export function KestrelHome() {
           </nav>
         </div>
       </footer>
+      <SignUpDialog
+        open={signUpOpen}
+        onOpenChange={setSignUpOpen}
+        pendingApplication={pendingApplication}
+        onApplicationChange={setPendingApplication}
+      />
     </div>
   );
 }
