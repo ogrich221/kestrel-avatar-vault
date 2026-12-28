@@ -82,10 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Kestrel Vault — Modern Business Banking" },
-      { name: "description", content: "Business checking, multi-currency treasury, corporate cards, and automated financial workflows built for ambitious teams." },
+      {
+        name: "description",
+        content:
+          "Business checking, multi-currency treasury, corporate cards, and automated financial workflows built for ambitious teams.",
+      },
       { name: "author", content: "Kestrel Vault" },
       { property: "og:title", content: "Kestrel Vault — Modern Business Banking" },
-      { property: "og:description", content: "Business checking, corporate cards, and multi-currency treasury built for modern teams." },
+      {
+        property: "og:description",
+        content:
+          "Business checking, corporate cards, and multi-currency treasury built for modern teams.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -125,6 +133,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const theme = window.localStorage.getItem("kestrel-vault-theme") === "dark" ? "dark" : "light";
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

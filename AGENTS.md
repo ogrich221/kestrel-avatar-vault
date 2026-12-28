@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## AI assistant
+- Keep assistant model calls in server routes using the Lovable AI Gateway SDK; the homepage chat consumes streaming responses without persistent history.
