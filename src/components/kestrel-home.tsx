@@ -233,7 +233,7 @@ export function KestrelHome() {
               className="inline-flex items-center gap-2 rounded-full border border-hero-foreground/30 px-4 py-2 text-sm font-semibold text-hero-foreground transition-colors hover:bg-hero-foreground/10"
             >
               <Sparkles className="h-4 w-4 text-sun" aria-hidden="true" />
-              {t("nav.demo")}
+              {t("nav.preview")}
             </a>
           </nav>
 
@@ -660,7 +660,7 @@ function SoloMockup() {
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Sample workspace</p>
             <p className="mt-2 text-xl font-extrabold">Solo overview</p>
           </div>
-          <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Demo data</span>
+          <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Sample data</span>
         </div>
         <div className="mt-7 rounded-2xl bg-hero p-5 text-hero-foreground">
           <p className="text-xs font-semibold text-hero-foreground/70">Illustrative monthly activity</p>
@@ -676,7 +676,7 @@ function SoloMockup() {
           </div>
         </div>
         <div className="mt-6 space-y-4">
-          {["Sample income", "Demo expenses", "Fictional savings goal"].map((label, index) => (
+          {["Sample income", "Sample expenses", "Fictional savings goal"].map((label, index) => (
             <div key={label}>
               <div className="flex items-center justify-between text-sm font-semibold">
                 <span>{label}</span>
@@ -701,7 +701,7 @@ function TeamMockup() {
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-sun">Fictional team view</p>
           <p className="mt-2 text-xl font-extrabold">Studio workspace</p>
         </div>
-        <span className="rounded-full bg-hero-foreground/10 px-3 py-1 text-xs font-bold">Demo only</span>
+        <span className="rounded-full bg-hero-foreground/10 px-3 py-1 text-xs font-bold">Concept only</span>
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {["Activity", "Approvals", "Reports", "Roles"].map((label, index) => (
@@ -720,7 +720,7 @@ function TeamMockup() {
           <span className="text-xs font-bold text-primary">No live data</span>
         </div>
         <div className="mt-4 space-y-3">
-          {["Fictional design review", "Sample budget note", "Demo approval state"].map((item) => (
+          {["Fictional design review", "Sample budget note", "Sample approval state"].map((item) => (
             <div key={item} className="flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm font-semibold">
               <span className="h-2.5 w-2.5 rounded-full bg-sage" aria-hidden="true" />
               {item}
@@ -749,7 +749,7 @@ function EnterpriseMockup() {
             {["North", "Europe", "Asia"].map((region) => (
               <div key={region} className="flex items-center justify-between rounded-xl bg-card px-4 py-3 text-sm font-semibold">
                 {region}
-                <span className="text-xs text-muted-foreground">Demo</span>
+                <span className="text-xs text-muted-foreground">Sample</span>
               </div>
             ))}
           </div>
@@ -793,7 +793,7 @@ function ConceptDevice() {
             </div>
           </div>
           <div className="mt-5 space-y-3">
-            {["Sample notification", "Fictional card control", "Demo savings goal"].map((item) => (
+            {["Sample notification", "Fictional card control", "Sample savings goal"].map((item) => (
               <div key={item} className="flex items-center gap-3 rounded-2xl border border-border p-4">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-primary">
                   <Check className="h-4 w-4" aria-hidden="true" />
