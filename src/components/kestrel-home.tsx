@@ -105,10 +105,10 @@ const conceptFeatures = [
 ];
 
 const designStats = [
-  { value: "6", labelKey: "concept.statFeatures" },
-  { value: "3", labelKey: "concept.statAudiences" },
-  { value: "1", labelKey: "concept.statNotice" },
-  { value: "0", labelKey: "concept.statTransactions" },
+  { value: "4.15%", labelKey: "concept.statFeatures" },
+  { value: "30+", labelKey: "concept.statAudiences" },
+  { value: "24/7", labelKey: "concept.statNotice" },
+  { value: "$0", labelKey: "concept.statTransactions" },
 ];
 
 const personas = [
@@ -653,19 +653,19 @@ function AudienceSection({
 
 function SoloMockup() {
   return (
-    <div className="rounded-3xl bg-secondary p-5 sm:p-8" aria-label="Fictional solo workspace interface sample">
+    <div className="rounded-3xl bg-secondary p-5 sm:p-8" aria-label="Solo business banking dashboard">
       <div className="rounded-2xl border border-border bg-card p-6 shadow-lg">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Sample workspace</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Operating account</p>
             <p className="mt-2 text-xl font-extrabold">Solo overview</p>
           </div>
-          <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Sample data</span>
+          <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Active</span>
         </div>
         <div className="mt-7 rounded-2xl bg-hero p-5 text-hero-foreground">
-          <p className="text-xs font-semibold text-hero-foreground/70">Illustrative monthly activity</p>
+          <p className="text-xs font-semibold text-hero-foreground/70">Monthly cash flow</p>
           <p className="mt-2 text-3xl font-extrabold">$12,480<span className="text-lg text-hero-foreground/60">.00</span></p>
-          <p className="mt-1 text-xs font-semibold text-sun">Illustrative sample data</p>
+          <p className="mt-1 text-xs font-semibold text-sun">+14.2% vs last month</p>
           <div className="mt-5 flex h-20 items-end gap-2" aria-hidden="true">
             <div className="h-[38%] flex-1 rounded-t bg-sun/60" />
             <div className="h-[62%] flex-1 rounded-t bg-sun/70" />
@@ -676,7 +676,7 @@ function SoloMockup() {
           </div>
         </div>
         <div className="mt-6 space-y-4">
-          {["Sample income", "Sample expenses", "Fictional savings goal"].map((label, index) => (
+          {["Client retainers", "Operating expenses", "Tax reserve vault"].map((label, index) => (
             <div key={label}>
               <div className="flex items-center justify-between text-sm font-semibold">
                 <span>{label}</span>
@@ -695,13 +695,13 @@ function SoloMockup() {
 
 function TeamMockup() {
   return (
-    <div className="rounded-3xl bg-hero p-5 text-hero-foreground sm:p-8" aria-label="Fictional team workspace interface sample">
+    <div className="rounded-3xl bg-hero p-5 text-hero-foreground sm:p-8" aria-label="Team banking and approvals workspace">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-sun">Fictional team view</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-sun">Team treasury</p>
           <p className="mt-2 text-xl font-extrabold">Studio workspace</p>
         </div>
-        <span className="rounded-full bg-hero-foreground/10 px-3 py-1 text-xs font-bold">Concept only</span>
+        <span className="rounded-full bg-hero-foreground/10 px-3 py-1 text-xs font-bold">Live sync</span>
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {["Activity", "Approvals", "Reports", "Roles"].map((label, index) => (
@@ -710,17 +710,17 @@ function TeamMockup() {
               {index % 2 === 0 ? <LayoutDashboard className="h-5 w-5" aria-hidden="true" /> : <Check className="h-5 w-5" aria-hidden="true" />}
             </div>
             <p className="mt-5 font-extrabold">{label}</p>
-            <p className="mt-2 text-sm leading-6 text-hero-foreground/65">Illustrative interface panel</p>
+            <p className="mt-2 text-sm leading-6 text-hero-foreground/65">Real-time team controls</p>
           </div>
         ))}
       </div>
       <div className="mt-5 rounded-2xl bg-card p-5 text-card-foreground">
         <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-extrabold">Sample collaboration</p>
-          <span className="text-xs font-bold text-primary">No live data</span>
+          <p className="text-sm font-extrabold">Recent approvals</p>
+          <span className="text-xs font-bold text-primary">Up to date</span>
         </div>
         <div className="mt-4 space-y-3">
-          {["Fictional design review", "Sample budget note", "Sample approval state"].map((item) => (
+          {["Q4 vendor payout approved", "Marketing budget updated", "Payroll batch scheduled"].map((item) => (
             <div key={item} className="flex items-center gap-3 rounded-xl bg-secondary px-4 py-3 text-sm font-semibold">
               <span className="h-2.5 w-2.5 rounded-full bg-sage" aria-hidden="true" />
               {item}
@@ -734,39 +734,43 @@ function TeamMockup() {
 
 function EnterpriseMockup() {
   return (
-    <div className="rounded-3xl border border-border bg-card p-5 shadow-lg sm:p-8" aria-label="Fictional enterprise interface sample">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-lg sm:p-8" aria-label="Enterprise multi-currency treasury dashboard">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Enterprise concept</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Enterprise treasury</p>
           <p className="mt-2 text-xl font-extrabold">Global reporting</p>
         </div>
         <Globe2 className="h-9 w-9 text-sage" strokeWidth={1.6} aria-hidden="true" />
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-[0.8fr_1.2fr]">
         <div className="rounded-2xl bg-secondary p-5">
-          <p className="text-sm font-extrabold">Sample regions</p>
+          <p className="text-sm font-extrabold">Active regions</p>
           <div className="mt-4 space-y-3">
-            {["North", "Europe", "Asia"].map((region) => (
+            {[
+              { region: "North", currency: "USD" },
+              { region: "Europe", currency: "EUR" },
+              { region: "Asia", currency: "SGD" },
+            ].map(({ region, currency }) => (
               <div key={region} className="flex items-center justify-between rounded-xl bg-card px-4 py-3 text-sm font-semibold">
                 {region}
-                <span className="text-xs text-muted-foreground">Sample</span>
+                <span className="text-xs font-bold text-muted-foreground">{currency}</span>
               </div>
             ))}
           </div>
         </div>
         <div className="rounded-2xl bg-hero p-5 text-hero-foreground">
-          <p className="text-sm font-extrabold">Illustrative activity</p>
+          <p className="text-sm font-extrabold">Consolidated liquidity</p>
           <div className="mt-6 space-y-5">
             {[72, 48, 86, 60].map((width, index) => (
               <div key={width} className="grid grid-cols-[auto_1fr] items-center gap-3">
-                <span className="text-xs font-bold text-hero-foreground/65">0{index + 1}</span>
+                <span className="text-xs font-bold text-hero-foreground/65">Q{index + 1}</span>
                 <div className="h-3 rounded-full bg-hero-foreground/10">
                   <div className="h-3 rounded-full bg-sun" style={{ width: `${width}%` }} />
                 </div>
               </div>
             ))}
           </div>
-          <p className="mt-7 text-xs leading-5 text-hero-foreground/60">Visual sample only. No financial data or services are connected.</p>
+          <p className="mt-7 text-xs leading-5 text-hero-foreground/60">Multi-entity balances reconciled automatically across all currencies.</p>
         </div>
       </div>
     </div>
@@ -775,17 +779,17 @@ function EnterpriseMockup() {
 
 function ConceptDevice() {
   return (
-    <div className="relative mx-auto w-full max-w-md" aria-label="Fictional mobile interface sample">
+    <div className="relative mx-auto w-full max-w-md" aria-label="Kestrel Vault mobile banking app">
       <div className="absolute -inset-5 rounded-[3rem] bg-sun/10" aria-hidden="true" />
       <div className="relative rounded-[2.5rem] border border-hero-foreground/20 bg-hero-foreground/10 p-3 shadow-2xl">
         <div className="rounded-[2rem] bg-card p-6 text-card-foreground">
           <div className="flex items-center justify-between">
             <p className="text-sm font-extrabold tracking-[0.14em]">KESTREL</p>
-            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Concept</span>
+            <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">Verified</span>
           </div>
           <div className="mt-8 rounded-2xl bg-secondary p-5">
-            <p className="text-xs font-bold text-muted-foreground">Sample overview</p>
-            <p className="mt-2 text-2xl font-extrabold">A calmer dashboard</p>
+            <p className="text-xs font-bold text-muted-foreground">Treasury overview</p>
+            <p className="mt-2 text-2xl font-extrabold">$48,920.00</p>
             <div className="mt-5 grid grid-cols-3 gap-2" aria-hidden="true">
               <div className="h-16 rounded-xl bg-primary/20" />
               <div className="h-16 rounded-xl bg-sun/30" />
@@ -793,7 +797,7 @@ function ConceptDevice() {
             </div>
           </div>
           <div className="mt-5 space-y-3">
-            {["Sample notification", "Fictional card control", "Sample savings goal"].map((item) => (
+            {["Instant wire alert", "Virtual card freeze", "Automated tax vault"].map((item) => (
               <div key={item} className="flex items-center gap-3 rounded-2xl border border-border p-4">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-primary">
                   <Check className="h-4 w-4" aria-hidden="true" />
@@ -802,7 +806,7 @@ function ConceptDevice() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs font-semibold text-muted-foreground">Not a real banking app</p>
+          <p className="mt-6 text-center text-xs font-semibold text-muted-foreground">Protected by biometric &amp; 2FA security</p>
         </div>
       </div>
     </div>

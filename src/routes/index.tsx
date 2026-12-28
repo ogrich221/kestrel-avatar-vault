@@ -4,15 +4,15 @@ import { KestrelHome } from "../components/kestrel-home";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kestrel Vault — Fictional Banking Design Concept" },
+      { title: "Kestrel Vault — Modern Business Banking & Treasury" },
       {
         name: "description",
-        content: "Explore Kestrel Vault, a clearly labelled fictional banking homepage concept. Not a real bank; no accounts or financial services are offered.",
+        content: "Business checking, corporate cards, and global treasury management built for freelancers, growing teams, and enterprises.",
       },
-      { property: "og:title", content: "Kestrel Vault — Fictional Banking Design Concept" },
+      { property: "og:title", content: "Kestrel Vault — Modern Business Banking & Treasury" },
       {
         property: "og:description",
-        content: "A warm, modern financial homepage design study with fictional personas and no real banking services.",
+        content: "Modern business banking with real-time spend controls, automated treasury, and multi-currency accounts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
