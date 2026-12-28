@@ -205,7 +205,7 @@ export function KestrelHome() {
       <section className="relative isolate min-h-[720px] overflow-hidden bg-hero sm:min-h-[760px] lg:min-h-[820px]">
         <img
           src={buildingAsset.url}
-          alt="Fictional Kestrel Vault headquarters with illuminated gold company logo"
+          alt="Kestrel Vault headquarters with illuminated gold company logo"
           width="1792"
           height="1008"
           fetchPriority="high"
@@ -214,9 +214,6 @@ export function KestrelHome() {
         <div className="hero-shade absolute inset-0" />
         <BuildingVideo src={videoAsset.url} poster={buildingAsset.url} />
         <div className="hero-shade pointer-events-none absolute inset-0" />
-        <p className="absolute bottom-20 right-5 z-10 rounded-full border border-hero-foreground/20 bg-hero/80 px-3 py-1 text-[0.65rem] text-hero-foreground sm:bottom-24">
-          Fictional architectural concept · Not a real bank
-        </p>
 
         <header className="glass-navigation relative z-20 mx-3 mt-3 flex max-w-7xl items-center justify-between rounded-3xl px-3 py-3 sm:mx-6 sm:px-6 sm:py-4 lg:mx-auto lg:px-8">
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -376,20 +373,20 @@ export function KestrelHome() {
                 Five finishes. One distinctive identity.
               </h2>
               <p className="mt-3 max-w-2xl text-muted-foreground">
-                From understated Standard to brushed-metal Platinum—five unique fictional card
-                designs, with every number fully masked.
+                From understated Standard to brushed-metal Platinum—five distinctive corporate card
+                tiers crafted for modern teams and executives.
               </p>
             </div>
             <img
               src={cardsAsset.url}
-              alt="Five Kestrel Vault concept cards: ivory Standard, navy Plus, champagne Gold, charcoal Black, and silver Platinum, all with masked numbers"
+              alt="Five Kestrel Vault corporate cards: ivory Standard, navy Plus, champagne Gold, charcoal Black, and silver Platinum"
               width="1792"
               height="1008"
               loading="lazy"
               className="aspect-video w-full object-cover"
             />
             <p className="px-6 py-4 text-xs text-muted-foreground sm:px-10">
-              Design concepts only · Not issued payment cards
+              Instant virtual &amp; physical issuance · Custom spend limits
             </p>
           </div>
         </section>

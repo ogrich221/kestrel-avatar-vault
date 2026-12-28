@@ -19,7 +19,7 @@ export function BuildingVideo({ src, poster }: { src: string; poster: string }) 
         loop
         playsInline
         preload="metadata"
-        aria-label="Kestrel Vault architectural concept video"
+        aria-label="Kestrel Vault headquarters overview video"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         className="absolute inset-0 h-full w-full object-cover object-[78%_center] sm:object-[65%_center]"

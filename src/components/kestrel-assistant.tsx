@@ -98,19 +98,16 @@ export function KestrelAssistant({
           <img src="/favicon.png" width="40" height="40" alt="" className="rounded-xl" />
           <div>
             <DialogTitle>Kestrel AI assistant</DialogTitle>
-            <DialogDescription>Your guide to the Kestrel Vault design concept.</DialogDescription>
+            <DialogDescription>Your guide to Kestrel Vault business banking &amp; treasury.</DialogDescription>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Not a real bank. Never share account details or passwords. Chat clears when you refresh.
-        </p>
         <Conversation className="min-h-0 flex-1">
           <ConversationContent>
             {messages.length === 0 ? (
               <div className="py-8">
                 <h3 className="text-xl font-bold">Explore Kestrel Vault</h3>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Ask about the five card designs, the building concept, or how to use the homepage.
+                  Ask about Kestrel Vault accounts, corporate cards, treasury vaults, or getting started.
                 </p>
               </div>
             ) : null}
