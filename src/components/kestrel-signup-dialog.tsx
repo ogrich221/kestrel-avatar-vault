@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { MAX_SALARY, MIN_SALARY, normalizeSalary, passwordsMatch } from "../lib/signup-validation";
 import {
   AlertCircle,
-  Building2,
+  Globe2,
   CheckCircle2,
   Clock,
   Eye,
@@ -18,24 +19,64 @@ export interface PendingApplication {
   email: string;
   phone: string;
   role: string;
-  company: string;
-  entityType: string;
-  taxId: string;
   country: string;
-  monthlyVolume: string;
-  plan: string;
-  address: string;
+  salaryRange: number;
+  currency: string;
   submittedAt: string;
 }
 
 const STORAGE_KEY = "kestrel-vault-pending-application";
+
+const countryOptions = [
+  "United States",
+  "Mexico",
+  "Brazil",
+  "France",
+  "Germany",
+  "Italy",
+  "Netherlands",
+  "Japan",
+  "South Korea",
+  "India",
+];
+
+const currencyOptions = [
+  { code: "USD", label: "US dollar" },
+  { code: "EUR", label: "Euro" },
+  { code: "GBP", label: "British pound" },
+  { code: "BRL", label: "Brazilian real" },
+  { code: "MXN", label: "Mexican peso" },
+  { code: "JPY", label: "Japanese yen" },
+  { code: "KRW", label: "South Korean won" },
+  { code: "INR", label: "Indian rupee" },
+];
+
+function formatSalary(value: number, currency: string) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
 
 export function loadPendingApplication(): PendingApplication | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as PendingApplication;
+    const parsed = JSON.parse(raw) as Partial<PendingApplication>;
+    if (typeof parsed.fullName !== "string" || typeof parsed.email !== "string") return null;
+    return {
+      referenceId: parsed.referenceId ?? "KV-DEMO-2026",
+      fullName: parsed.fullName,
+      email: parsed.email,
+      phone: parsed.phone ?? "",
+      role: parsed.role ?? "Demo applicant",
+      country: parsed.country ?? "Not provided",
+      salaryRange: parsed.salaryRange ?? MIN_SALARY,
+      currency: parsed.currency ?? "USD",
+      submittedAt: parsed.submittedAt ?? "Previously",
+    };
   } catch {
     return null;
   }
@@ -59,14 +100,13 @@ function KestrelLogoMark() {
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          <path
-            d="M11 19.5L16 11L21 19.5H17.6L16 16.3L14.4 19.5H11Z"
-            fill="currentColor"
-          />
+          <path d="M11 19.5L16 11L21 19.5H17.6L16 16.3L14.4 19.5H11Z" fill="currentColor" />
         </svg>
       </div>
       <div className="flex flex-col leading-none">
-        <span className="text-base font-extrabold tracking-[0.22em] text-hero-foreground">KESTREL</span>
+        <span className="text-base font-extrabold tracking-[0.22em] text-hero-foreground">
+          KESTREL
+        </span>
         <span className="mt-1 text-[0.65rem] font-semibold tracking-[0.42em] text-sun">VAULT</span>
       </div>
     </div>
@@ -90,6 +130,8 @@ export function SignUpDialog({
   const pressedOutsideRef = useRef(false);
   const titleId = useId();
   const [showPassword, setShowPassword] = useState(false);
+  const [salaryRange, setSalaryRange] = useState(500000);
+  const [currency, setCurrency] = useState("USD");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -115,23 +157,29 @@ export function SignUpDialog({
     if (!dialog) return false;
     const rect = dialog.getBoundingClientRect();
     return (
-      clientX < rect.left ||
-      clientX > rect.right ||
-      clientY < rect.top ||
-      clientY > rect.bottom
+      clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom
     );
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const data = new FormData(form);
+    const password = String(data.get("password") ?? "");
+    const confirmPassword = String(data.get("confirmPassword") ?? "");
+    const confirmation = form.elements.namedItem("confirmPassword");
+    if (confirmation instanceof HTMLInputElement) {
+      confirmation.setCustomValidity(
+        passwordsMatch(password, confirmPassword) ? "" : "Passwords do not match.",
+      );
+    }
     if (!form.checkValidity()) {
       const firstInvalid = form.querySelector<HTMLElement>(":invalid");
       firstInvalid?.focus();
       return;
     }
 
-    const data = new FormData(form);
+    const salary = Number(data.get("salaryRange"));
     const referenceNumber = Math.floor(1000 + Math.random() * 9000);
     const application: PendingApplication = {
       referenceId: `KV-2026-${referenceNumber}`,
@@ -139,13 +187,9 @@ export function SignUpDialog({
       email: String(data.get("email") ?? "").trim(),
       phone: String(data.get("phone") ?? "").trim(),
       role: String(data.get("role") ?? "").trim(),
-      company: String(data.get("company") ?? "").trim(),
-      entityType: String(data.get("entityType") ?? "").trim(),
-      taxId: String(data.get("taxId") ?? "").trim(),
       country: String(data.get("country") ?? "").trim(),
-      monthlyVolume: String(data.get("monthlyVolume") ?? "").trim(),
-      plan: String(data.get("plan") ?? "Studio").trim(),
-      address: String(data.get("address") ?? "").trim(),
+      salaryRange: normalizeSalary(salary),
+      currency: String(data.get("currency") ?? "USD"),
       submittedAt: new Date().toLocaleString(undefined, {
         dateStyle: "medium",
         timeStyle: "short",
@@ -158,6 +202,8 @@ export function SignUpDialog({
 
   function handleResetApplication() {
     window.localStorage.removeItem(STORAGE_KEY);
+    setSalaryRange(500000);
+    setCurrency("USD");
     onApplicationChange(null);
   }
 
@@ -203,15 +249,20 @@ export function SignUpDialog({
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-sun">
-              {pendingApplication ? "Account Verification Status" : "Business Account Application"}
+              {pendingApplication ? "Account Verification Status" : "Demo Profile Application"}
             </p>
-            <h1 id={titleId} className="mt-1.5 text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">
-              {pendingApplication ? "Awaiting Admin Approval" : "Open your Kestrel Vault account"}
+            <h1
+              id={titleId}
+              className="mt-1.5 text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl"
+            >
+              {pendingApplication
+                ? "Awaiting Admin Approval"
+                : "Create your Kestrel Vault demo profile"}
             </h1>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-sun/35 bg-sun/15 px-3 py-1 text-xs font-bold text-sun">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {pendingApplication ? "Pending Review" : "256-bit Encrypted KYC"}
+            {pendingApplication ? "Pending Review" : "Fictional demo only"}
           </span>
         </div>
       </div>
@@ -223,16 +274,19 @@ export function SignUpDialog({
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
               <div>
                 <p className="text-sm font-extrabold text-foreground">
-                  Your application is under administrator review
+                  Your demo application is under administrator review
                 </p>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Thank you, <span className="font-semibold text-foreground">{pendingApplication.fullName}</span>. An
-                  administrator is verifying your personal and business credentials for{" "}
-                  <span className="font-semibold text-foreground">{pendingApplication.company}</span>. Access to your
-                  user profile will unlock automatically upon approval.
+                  Thank you,{" "}
+                  <span className="font-semibold text-foreground">
+                    {pendingApplication.fullName}
+                  </span>
+                  . This fictional profile is queued for demo administrator review. No real account
+                  or banking access is created.
                 </p>
                 <p className="mt-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                  Reference ID: {pendingApplication.referenceId} · Submitted {pendingApplication.submittedAt}
+                  Reference ID: {pendingApplication.referenceId} · Submitted{" "}
+                  {pendingApplication.submittedAt}
                 </p>
               </div>
             </div>
@@ -246,24 +300,28 @@ export function SignUpDialog({
               <li className="flex items-center gap-3.5 rounded-2xl border border-border bg-secondary/40 p-4">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-sage" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-bold">1. Application &amp; KYC details submitted</p>
-                  <p className="text-xs text-muted-foreground">Personal, contact, and entity records received.</p>
+                  <p className="text-sm font-bold">1. Demo profile details submitted</p>
+                  <p className="text-xs text-muted-foreground">
+                    Personal, contact, and preference records received.
+                  </p>
                 </div>
               </li>
               <li className="flex items-center gap-3.5 rounded-2xl border border-primary/40 bg-primary/5 p-4">
                 <Clock className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-bold">2. Administrator verification in progress</p>
+                  <p className="text-sm font-bold">2. Demo administrator review in progress</p>
                   <p className="text-xs text-muted-foreground">
-                    Compliance &amp; admin sign-off required before profile activation.
+                    Sample review state only — no real account is created.
                   </p>
                 </div>
               </li>
               <li className="flex items-center gap-3.5 rounded-2xl border border-border bg-muted/40 p-4 opacity-75">
                 <Lock className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div>
-                  <p className="text-sm font-bold">3. User profile &amp; treasury dashboard locked</p>
-                  <p className="text-xs text-muted-foreground">Unlocks immediately once an admin approves your request.</p>
+                  <p className="text-sm font-bold">3. Demo profile access locked</p>
+                  <p className="text-xs text-muted-foreground">
+                    This concept does not create real banking access.
+                  </p>
                 </div>
               </li>
             </ol>
@@ -287,15 +345,13 @@ export function SignUpDialog({
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Business &amp; Entity</dt>
-                <dd className="font-semibold">
-                  {pendingApplication.company} ({pendingApplication.entityType})
-                </dd>
+                <dt className="text-xs text-muted-foreground">Country</dt>
+                <dd className="font-semibold">{pendingApplication.country}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Selected Plan &amp; Tax ID</dt>
+                <dt className="text-xs text-muted-foreground">Salary range</dt>
                 <dd className="font-semibold">
-                  {pendingApplication.plan} · {pendingApplication.taxId}
+                  {formatSalary(pendingApplication.salaryRange, pendingApplication.currency)}
                 </dd>
               </div>
             </dl>
@@ -307,7 +363,7 @@ export function SignUpDialog({
               onClick={handleResetApplication}
               className="rounded-full border border-border px-5 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-secondary"
             >
-              Withdraw &amp; edit application
+              Edit demo application
             </button>
             <button
               type="button"
@@ -316,7 +372,7 @@ export function SignUpDialog({
               className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full bg-muted px-6 py-3 text-sm font-bold text-muted-foreground"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
-              User Profile (Waiting for Admin Approval)
+              Demo Profile (Review Pending)
             </button>
           </div>
         </div>
@@ -331,7 +387,10 @@ export function SignUpDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="kv-field sm:col-span-2">
                 <label htmlFor="kv-full-name" className="block text-sm font-bold">
-                  Full legal name <span className="text-primary" aria-hidden="true">*</span>
+                  Full legal name{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="kv-full-name"
@@ -346,7 +405,10 @@ export function SignUpDialog({
                   data-error="kv-full-name-error"
                   className={inputClass}
                 />
-                <p id="kv-full-name-error" className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive">
+                <p
+                  id="kv-full-name-error"
+                  className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive"
+                >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Please enter your full legal name as it appears on government ID.
                 </p>
@@ -354,7 +416,10 @@ export function SignUpDialog({
 
               <div className="kv-field">
                 <label htmlFor="kv-email" className="block text-sm font-bold">
-                  Work email address <span className="text-primary" aria-hidden="true">*</span>
+                  Work email address{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="kv-email"
@@ -370,7 +435,10 @@ export function SignUpDialog({
                   data-error="kv-email-error"
                   className={inputClass}
                 />
-                <p id="kv-email-error" className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive">
+                <p
+                  id="kv-email-error"
+                  className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive"
+                >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Enter a valid work email address (e.g., name@company.com).
                 </p>
@@ -378,7 +446,10 @@ export function SignUpDialog({
 
               <div className="kv-field">
                 <label htmlFor="kv-phone" className="block text-sm font-bold">
-                  Direct phone number <span className="text-primary" aria-hidden="true">*</span>
+                  Direct phone number{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="kv-phone"
@@ -391,7 +462,10 @@ export function SignUpDialog({
                   data-error="kv-phone-error"
                   className={inputClass}
                 />
-                <p id="kv-phone-error" className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive">
+                <p
+                  id="kv-phone-error"
+                  className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive"
+                >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   Please provide a reachable phone number for verification.
                 </p>
@@ -399,7 +473,10 @@ export function SignUpDialog({
 
               <div className="kv-field sm:col-span-2">
                 <label htmlFor="kv-role" className="block text-sm font-bold">
-                  Role / Title <span className="text-primary" aria-hidden="true">*</span>
+                  Role / Title{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="kv-role"
@@ -417,110 +494,88 @@ export function SignUpDialog({
 
           <fieldset className="space-y-4 border-t border-border pt-6">
             <legend className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.16em] text-primary">
-              <Building2 className="h-4 w-4" aria-hidden="true" />
-              Business &amp; compliance requirements
+              <Globe2 className="h-4 w-4" aria-hidden="true" />
+              Profile preferences
             </legend>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="kv-field sm:col-span-2">
-                <label htmlFor="kv-company" className="block text-sm font-bold">
-                  Registered business name <span className="text-primary" aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="kv-company"
-                  name="company"
-                  type="text"
-                  required
-                  autoComplete="organization"
-                  enterKeyHint="next"
-                  placeholder="Northwind Studio LLC"
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="kv-field">
-                <label htmlFor="kv-entity" className="block text-sm font-bold">
-                  Legal entity type <span className="text-primary" aria-hidden="true">*</span>
-                </label>
-                <select id="kv-entity" name="entityType" required defaultValue="LLC / Private Limited" className={inputClass}>
-                  <option value="Sole Proprietorship / Freelancer">Sole Proprietorship / Freelancer</option>
-                  <option value="LLC / Private Limited">LLC / Private Limited</option>
-                  <option value="Corporation (C-Corp / S-Corp)">Corporation (C-Corp / S-Corp)</option>
-                  <option value="Partnership">Partnership</option>
-                  <option value="Non-Profit Organization">Non-Profit Organization</option>
-                </select>
-              </div>
-
-              <div className="kv-field">
-                <label htmlFor="kv-tax-id" className="block text-sm font-bold">
-                  Tax ID / EIN / Registration No. <span className="text-primary" aria-hidden="true">*</span>
-                </label>
-                <input
-                  id="kv-tax-id"
-                  name="taxId"
-                  type="text"
-                  required
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  enterKeyHint="next"
-                  placeholder="XX-XXXXXXX"
-                  className={inputClass}
-                />
-              </div>
-
               <div className="kv-field">
                 <label htmlFor="kv-country" className="block text-sm font-bold">
-                  Country of incorporation <span className="text-primary" aria-hidden="true">*</span>
+                  Country{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
-                <input
+                <select
                   id="kv-country"
                   name="country"
-                  type="text"
                   required
+                  defaultValue=""
                   autoComplete="country-name"
-                  enterKeyHint="next"
-                  placeholder="United States"
                   className={inputClass}
-                />
+                >
+                  <option value="" disabled>
+                    Select your country
+                  </option>
+                  {countryOptions.map((country) => (
+                    <option key={country} value={country}>
+                      {country}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="kv-field">
-                <label htmlFor="kv-volume" className="block text-sm font-bold">
-                  Expected monthly volume <span className="text-primary" aria-hidden="true">*</span>
+                <label htmlFor="kv-currency" className="block text-sm font-bold">
+                  Currency{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
-                <select id="kv-volume" name="monthlyVolume" required defaultValue="$25,000 – $100,000" className={inputClass}>
-                  <option value="Under $25,000">Under $25,000</option>
-                  <option value="$25,000 – $100,000">$25,000 – $100,000</option>
-                  <option value="$100,000 – $500,000">$100,000 – $500,000</option>
-                  <option value="$500,000+">$500,000+</option>
-                </select>
-              </div>
-
-              <div className="kv-field sm:col-span-2">
-                <label htmlFor="kv-plan" className="block text-sm font-bold">
-                  Requested account plan <span className="text-primary" aria-hidden="true">*</span>
-                </label>
-                <select id="kv-plan" name="plan" required defaultValue="Studio" className={inputClass}>
-                  <option value="Solo">Solo — Independent founders &amp; sole traders</option>
-                  <option value="Studio">Studio — Growing teams &amp; multi-user approvals</option>
-                  <option value="Company">Company — Multi-entity global treasury</option>
-                </select>
-              </div>
-
-              <div className="kv-field sm:col-span-2">
-                <label htmlFor="kv-address" className="block text-sm font-bold">
-                  Registered business address <span className="text-primary" aria-hidden="true">*</span>
-                </label>
-                <textarea
-                  id="kv-address"
-                  name="address"
-                  rows={2}
+                <select
+                  id="kv-currency"
+                  name="currency"
                   required
-                  autoComplete="street-address"
-                  enterKeyHint="next"
-                  placeholder="Street address, suite, city, state/region, postal code"
+                  value={currency}
+                  onChange={(event) => setCurrency(event.target.value)}
                   className={inputClass}
+                >
+                  {currencyOptions.map((option) => (
+                    <option key={option.code} value={option.code}>
+                      {option.code} · {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="kv-field sm:col-span-2">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="kv-salary-range" className="block text-sm font-bold">
+                    Annual salary range
+                  </label>
+                  <output aria-live="polite" className="text-sm font-extrabold text-primary">
+                    {formatSalary(salaryRange, currency)}
+                  </output>
+                </div>
+                <input
+                  id="kv-salary-range"
+                  name="salaryRange"
+                  type="range"
+                  min={MIN_SALARY}
+                  max={MAX_SALARY}
+                  step={50000}
+                  value={salaryRange}
+                  onChange={(event) => setSalaryRange(Number(event.target.value))}
+                  className="mt-5 w-full accent-primary"
                 />
+                <div className="mt-2 flex justify-between gap-3 text-xs font-semibold text-muted-foreground">
+                  <span>{formatSalary(MIN_SALARY, currency)}</span>
+                  <span>{formatSalary(MAX_SALARY, currency)}</span>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                  Choose an illustrative annual salary from 250,000 to 1,000,000 in your selected
+                  currency.
+                </p>
               </div>
             </div>
           </fieldset>
@@ -534,7 +589,10 @@ export function SignUpDialog({
             <div className="kv-field">
               <div className="flex items-center justify-between gap-3">
                 <label htmlFor="kv-password" className="block text-sm font-bold">
-                  Create password <span className="text-primary" aria-hidden="true">*</span>
+                  Create password{" "}
+                  <span className="text-primary" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <button
                   type="button"
@@ -555,7 +613,10 @@ export function SignUpDialog({
                   )}
                 </button>
               </div>
-              <p id="kv-password-rules" className="kv-rules-list mt-1 text-xs text-muted-foreground">
+              <p
+                id="kv-password-rules"
+                className="kv-rules-list mt-1 text-xs text-muted-foreground"
+              >
                 Minimum 8 characters with uppercase, lowercase, number, and symbol.
               </p>
               <input
@@ -569,11 +630,49 @@ export function SignUpDialog({
                 enterKeyHint="done"
                 aria-describedby="kv-password-rules"
                 data-error="kv-password-error"
+                onChange={(event) => {
+                  const confirmation =
+                    event.currentTarget.form?.elements.namedItem("confirmPassword");
+                  if (confirmation instanceof HTMLInputElement) confirmation.setCustomValidity("");
+                }}
                 className={inputClass}
               />
-              <p id="kv-password-error" className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive">
+              <p
+                id="kv-password-error"
+                className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive"
+              >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.
+                Password must be at least 8 characters and include uppercase, lowercase, a number,
+                and a symbol.
+              </p>
+            </div>
+
+            <div className="kv-field">
+              <label htmlFor="kv-confirm-password" className="block text-sm font-bold">
+                Confirm password{" "}
+                <span className="text-primary" aria-hidden="true">
+                  *
+                </span>
+              </label>
+              <input
+                id="kv-confirm-password"
+                name="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                enterKeyHint="done"
+                aria-describedby="kv-confirm-password-error"
+                data-error="kv-confirm-password-error"
+                onChange={(event) => event.currentTarget.setCustomValidity("")}
+                className={inputClass}
+              />
+              <p
+                id="kv-confirm-password-error"
+                className="kv-error-msg mt-1.5 hidden items-center gap-1.5 text-xs font-semibold text-destructive"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Passwords must match.
               </p>
             </div>
 
@@ -586,21 +685,21 @@ export function SignUpDialog({
                 className="mt-1 h-4 w-4 shrink-0 accent-primary"
               />
               <label htmlFor="kv-consent" className="text-xs leading-5 text-muted-foreground">
-                I certify that I am an authorized representative of this business, the information submitted is accurate,
-                and I understand that profile access requires administrator verification and approval.
+                I understand this is a fictional demo application and that no real bank account or
+                financial service is created.
               </label>
             </div>
           </fieldset>
 
           <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-muted-foreground">
-              Applications are typically reviewed within 1–2 business days.
+              Demo only · No real account or banking access is created.
             </p>
             <button
               type="submit"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-extrabold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
             >
-              Create account &amp; submit for approval
+              Submit demo application
             </button>
           </div>
         </form>

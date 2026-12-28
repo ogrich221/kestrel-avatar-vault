@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import buildingAsset from "../assets/kestrel-building.webp.asset.json";
 import cardsAsset from "../assets/kestrel-cards.webp.asset.json";
 import videoAsset from "../assets/kestrel-building-loop.mp4.asset.json";
@@ -240,6 +241,13 @@ export function KestrelHome() {
                 {t(item.labelKey)}
               </a>
             ))}
+            <Link
+              to="/admin"
+              aria-label="Open admin demo"
+              className="text-sm font-semibold text-hero-foreground/85 transition-colors hover:text-sun"
+            >
+              Admin demo
+            </Link>
             <button
               type="button"
               onClick={() => setSignUpOpen(true)}
@@ -291,6 +299,14 @@ export function KestrelHome() {
                   {t(item.labelKey)}
                 </a>
               ))}
+              <Link
+                to="/admin"
+                aria-label="Open admin demo"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-xl px-4 py-3 text-sm font-semibold text-hero-foreground hover:bg-hero-foreground/10"
+              >
+                Admin demo
+              </Link>
               <button
                 type="button"
                 onClick={() => {

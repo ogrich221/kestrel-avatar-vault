@@ -98,7 +98,9 @@ export function KestrelAssistant({
           <img src="/favicon.png" width="40" height="40" alt="" className="rounded-xl" />
           <div>
             <DialogTitle>Kestrel AI assistant</DialogTitle>
-            <DialogDescription>Your guide to Kestrel Vault business banking &amp; treasury.</DialogDescription>
+            <DialogDescription>
+              Your guide to Kestrel Vault business banking &amp; treasury.
+            </DialogDescription>
           </div>
         </div>
         <Conversation className="min-h-0 flex-1">
@@ -107,7 +109,8 @@ export function KestrelAssistant({
               <div className="py-8">
                 <h3 className="text-xl font-bold">Explore Kestrel Vault</h3>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  Ask about Kestrel Vault accounts, corporate cards, treasury vaults, or getting started.
+                  Ask about Kestrel Vault accounts, corporate cards, treasury vaults, or getting
+                  started.
                 </p>
               </div>
             ) : null}

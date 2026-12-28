@@ -7,3 +7,9 @@
 - [x] Add a functional AI assistant accessible at the top of the homepage.
 - [x] Remove all customer-story cards shown in the latest screenshot.
 - [x] Give the homepage a readable frosted-glass finish in both themes.
+- [x] Add a separate admin demo route with one demo administrator and fictional sample profiles.
+- [x] Add homepage Admin demo navigation on desktop and mobile.
+- [x] Add searchable user management, feature controls, activity history, and profile editing.
+- [x] Add password confirmation and validation to the demo sign-up form.
+- [x] Replace business requirements with country, salary-range, and currency selections.
+- [x] Verify the updated sign-up flow on desktop and phone.
